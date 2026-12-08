@@ -1,0 +1,81 @@
+{
+  "schema": "vibe-blueprint/1",
+  "title": "Idle Mining Game",
+  "domain": "game",
+  "thesis": "Server-Ledger Idle Economy: the phone runs the mine, the server owns every gem and every clock.",
+  "view_mode": "integrated",
+  "focus_category": null,
+  "assumptions": [
+    "Single-player progress with async leaderboards; no player-to-player trading.",
+    "Gems are bought or earned in-game only and never cash out.",
+    "Rewarded ads only; no forced ads."
+  ],
+  "categories": [
+    {"id": "loop", "label": "Currency Loop", "summary": "Soft-currency faucet, sinks, the wall, and prestige."},
+    {"id": "monetization", "label": "Monetization", "summary": "Offers, purchases, ad rewards, and the hard-currency sink."},
+    {"id": "trust", "label": "Cloud Save & Anti-Cheat", "summary": "Server-owned gems, time, saves, and cheat checks."}
+  ],
+  "nodes": [
+    {"id": "player", "label": "Player", "category": "loop", "kind": "actor", "summary": "Taps, upgrades, and decides what to do at each wall."},
+    {"id": "idle-faucet", "label": "Idle Faucet", "category": "loop", "kind": "source", "summary": "Mines gold every second, and while away up to a cap.", "details": ["In: upgrades, relic multiplier, trusted offline time", "Out: gold per second", "Rule: offline earnings stop at the cap; the cap is the reason to come back"]},
+    {"id": "gold-wallet", "label": "Gold Wallet", "category": "loop", "kind": "store", "summary": "Soft currency the player spends freely; resets on prestige."},
+    {"id": "upgrade-sink", "label": "Upgrade Sink", "category": "loop", "kind": "sink", "summary": "Turns gold into faster mining; costs grow faster than income."},
+    {"id": "depth-wall", "label": "Depth Wall", "category": "loop", "kind": "gate", "summary": "Where costs outrun income: wait, watch an ad, spend gems, or prestige.", "details": ["Rule: every wall has a free exit and shows the time to clear it", "Done when: a non-spender clears the first wall in under a day"]},
+    {"id": "prestige-reset", "label": "Prestige Reset", "category": "loop", "summary": "Trades the current run for permanent relic shards."},
+    {"id": "relic-vault", "label": "Relic Vault", "category": "loop", "kind": "store", "level": "micro", "parent": "prestige-reset", "summary": "Permanent multipliers; cannot be bought."},
+    {"id": "offer-engine", "label": "Offer Engine", "category": "monetization", "summary": "Shows one fitting pack at a wall moment, at most once a day."},
+    {"id": "payment-gate", "label": "Payment Gate", "category": "monetization", "kind": "gate", "critical": true, "summary": "Turns a store receipt into gems exactly once.", "details": ["In: store receipt", "Out: gems added to the Gem Ledger", "Rule: a receipt counts once; unverified receipts grant nothing", "Done when: a replayed receipt grants zero gems"]},
+    {"id": "app-stores", "label": "App Stores", "category": "monetization", "kind": "external", "level": "micro", "parent": "payment-gate", "summary": "Take the money, issue receipts, and report refunds."},
+    {"id": "refund-watch", "label": "Refund Watch", "category": "monetization", "level": "micro", "parent": "payment-gate", "summary": "Claws gems back when a store reports a refund."},
+    {"id": "ad-reward-gate", "label": "Ad Reward Gate", "category": "monetization", "kind": "gate", "critical": true, "summary": "Grants ad rewards only after the ad network confirms the view.", "details": ["Rule: reward only on the network's server confirmation, capped per day"]},
+    {"id": "ad-network", "label": "Ad Network", "category": "monetization", "kind": "external", "level": "micro", "parent": "ad-reward-gate", "summary": "Plays rewarded ads and confirms completed views."},
+    {"id": "time-warp", "label": "Time Warp Shop", "category": "monetization", "kind": "sink", "summary": "Gems buy hours of verified income, so a gem keeps its value at every stage."},
+    {"id": "gem-ledger", "label": "Gem Ledger", "category": "trust", "kind": "store", "critical": true, "summary": "Server-only record of every gem in and out; the phone never holds gems.", "details": ["Rule: every change has a reason and a source", "Done when: any balance can be rebuilt from the ledger"]},
+    {"id": "time-authority", "label": "Time Authority", "category": "trust", "kind": "source", "critical": true, "summary": "Server clock for offline earnings, boosts, and timers; the phone clock is never trusted."},
+    {"id": "save-vault", "label": "Cloud Save Vault", "category": "trust", "kind": "store", "summary": "Versioned saves with rollback; the save is a cache, not the truth."},
+    {"id": "conflict-rule", "label": "Save Conflict Rule", "category": "trust", "kind": "gate", "level": "micro", "parent": "save-vault", "summary": "When two devices disagree, the higher verified progress wins."},
+    {"id": "anti-cheat-gate", "label": "Anti-Cheat Gate", "category": "trust", "kind": "gate", "critical": true, "summary": "Checks each save against the most the player could have earned.", "details": ["Rule: clamp impossible gold instead of banning; bans only for payment fraud"]},
+    {"id": "bounds-check", "label": "Max-Earnings Check", "category": "trust", "kind": "gate", "level": "micro", "parent": "anti-cheat-gate", "summary": "Most gold possible is the last good save plus top income times trusted time."},
+    {"id": "shadow-pool", "label": "Shadow Pool", "category": "trust", "kind": "store", "level": "micro", "parent": "anti-cheat-gate", "summary": "Repeat offenders only compete with each other."}
+  ],
+  "edges": [
+    {"from": "player", "to": "idle-faucet", "label": "taps and boosts", "kind": "signal"},
+    {"from": "idle-faucet", "to": "gold-wallet", "label": "gold per second", "kind": "value"},
+    {"from": "gold-wallet", "to": "upgrade-sink", "label": "spend gold", "kind": "value"},
+    {"from": "upgrade-sink", "to": "idle-faucet", "label": "faster mining"},
+    {"from": "upgrade-sink", "to": "depth-wall", "label": "costs outrun income", "kind": "signal"},
+    {"from": "depth-wall", "to": "prestige-reset", "label": "reset for relics"},
+    {"from": "prestige-reset", "to": "relic-vault", "label": "relic shards", "kind": "value"},
+    {"from": "relic-vault", "to": "idle-faucet", "label": "permanent multiplier"},
+    {"from": "depth-wall", "to": "offer-engine", "label": "wall moment", "kind": "signal"},
+    {"from": "offer-engine", "to": "player", "label": "one offer a day", "kind": "signal"},
+    {"from": "player", "to": "app-stores", "label": "buys a pack", "kind": "value"},
+    {"from": "app-stores", "to": "payment-gate", "label": "receipt"},
+    {"from": "app-stores", "to": "refund-watch", "label": "refund notice", "kind": "signal"},
+    {"from": "payment-gate", "to": "gem-ledger", "label": "verified gems, once", "kind": "value"},
+    {"from": "refund-watch", "to": "gem-ledger", "label": "claw back", "kind": "value"},
+    {"from": "player", "to": "ad-network", "label": "watches an ad"},
+    {"from": "ad-network", "to": "ad-reward-gate", "label": "server confirmation", "kind": "signal"},
+    {"from": "ad-reward-gate", "to": "gold-wallet", "label": "boost reward", "kind": "value"},
+    {"from": "gem-ledger", "to": "time-warp", "label": "spend gems", "kind": "value"},
+    {"from": "time-warp", "to": "gold-wallet", "label": "hours of income", "kind": "value"},
+    {"from": "gold-wallet", "to": "save-vault", "label": "save every few minutes"},
+    {"from": "save-vault", "to": "anti-cheat-gate", "label": "every save checked"},
+    {"from": "save-vault", "to": "bounds-check", "label": "compare with max"},
+    {"from": "save-vault", "to": "conflict-rule", "label": "two devices disagree", "kind": "signal"},
+    {"from": "conflict-rule", "to": "gold-wallet", "label": "restore winning save"},
+    {"from": "time-authority", "to": "idle-faucet", "label": "trusted offline time", "kind": "signal"},
+    {"from": "time-authority", "to": "bounds-check", "label": "trusted elapsed time", "kind": "signal"},
+    {"from": "bounds-check", "to": "shadow-pool", "label": "repeat offenders"},
+    {"from": "anti-cheat-gate", "to": "gold-wallet", "label": "clamp impossible gold", "kind": "signal"}
+  ],
+  "next_prompts": {
+    "integrated": "Use precode-architect. Redraw the Integrated (Macro) blueprint for Idle Mining Game from blueprints/idle-mining.blueprint.json: show how Currency Loop, Monetization, and Cloud Save & Anti-Cheat connect. One opinionated design, functional blocks only, no code.",
+    "category": {
+      "loop": "Use precode-architect. Zoom into the Currency Loop Category (Micro) blueprint for Idle Mining Game from blueprints/idle-mining.blueprint.json: every block in Currency Loop with its job, rules, and done-when check, plus the outside blocks it touches. One design, no code.",
+      "monetization": "Use precode-architect. Zoom into the Monetization Category (Micro) blueprint for Idle Mining Game from blueprints/idle-mining.blueprint.json: every block in Monetization with its job, rules, and done-when check, plus the outside blocks it touches. One design, no code.",
+      "trust": "Use precode-architect. Zoom into the Cloud Save & Anti-Cheat Category (Micro) blueprint for Idle Mining Game from blueprints/idle-mining.blueprint.json: every block in Cloud Save & Anti-Cheat with its job, rules, and done-when check, plus the outside blocks it touches. One design, no code."
+    }
+  },
+  "sharp_question": "Should gems ever move from one player to another?"
+}

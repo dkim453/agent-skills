@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "vibe-blueprint/1",
+  "description": "Shape of a blueprint spec. scripts/render_blueprint.py is authoritative and also checks what a schema cannot: unique IDs, references, parents, edges, prompt keys, the macro limit, and lone surrogates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "title",
+    "domain",
+    "thesis",
+    "view_mode",
+    "focus_category",
+    "assumptions",
+    "categories",
+    "nodes",
+    "edges",
+    "next_prompts"
+  ],
+  "properties": {
+    "schema": {"const": "vibe-blueprint/1"},
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*$"
+    },
+    "domain": {
+      "enum": ["automation", "game", "product-app", "story-world", "business-ops", "design-ux", "hybrid"]
+    },
+    "thesis": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*$"
+    },
+    "view_mode": {"enum": ["integrated", "category"]},
+    "focus_category": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/id"}]},
+    "assumptions": {"type": "array", "minItems": 0, "maxItems": 3, "items": {"$ref": "#/$defs/text"}},
+    "categories": {"type": "array", "minItems": 1, "maxItems": 12, "items": {"$ref": "#/$defs/category"}},
+    "nodes": {"type": "array", "minItems": 1, "maxItems": 120, "items": {"$ref": "#/$defs/node"}},
+    "edges": {"type": "array", "minItems": 0, "maxItems": 300, "items": {"$ref": "#/$defs/edge"}},
+    "next_prompts": {"$ref": "#/$defs/nextPrompts"},
+    "sharp_question": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 200,
+      "pattern": "^[^?\uff1f\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*[^\\s?\uff1f\\u0000-\\u001f\\u007f-\\u009f][^?\uff1f\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*[?\uff1f]$"
+    },
+    "handoff_prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200,
+      "pattern": "^[^\\u0000-\\u0009\\u000b-\\u001f\\u007f-\\u009f\u2028\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u0009\\u000b-\\u001f\\u007f-\\u009f\u2028\u2029]*$"
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"view_mode": {"const": "integrated"}}, "required": ["view_mode"]},
+      "then": {"properties": {"focus_category": {"type": "null"}}}
+    },
+    {
+      "if": {"properties": {"view_mode": {"const": "category"}}, "required": ["view_mode"]},
+      "then": {"properties": {"focus_category": {"type": "string"}}}
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*$"
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*$"
+    },
+    "prompt": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "pattern": "^[^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*[^\\s\\u0000-\\u001f\\u007f-\\u009f][^\\u0000-\\u001f\\u007f-\\u009f\u2028\u2029]*$"
+    },
+    "category": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/label"},
+        "summary": {"$ref": "#/$defs/text"}
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "category", "summary"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/label"},
+        "category": {"$ref": "#/$defs/id"},
+        "summary": {"$ref": "#/$defs/text"},
+        "kind": {
+          "enum": ["actor", "source", "step", "gate", "store", "sink", "external"],
+          "default": "step"
+        },
+        "level": {"enum": ["macro", "micro"], "default": "macro"},
+        "parent": {"$ref": "#/$defs/id"},
+        "critical": {"type": "boolean", "default": false},
+        "details": {
+          "type": "array",
+          "minItems": 0,
+          "maxItems": 8,
+          "items": {"$ref": "#/$defs/text"},
+          "default": []
+        }
+      },
+      "if": {"properties": {"level": {"const": "micro"}}, "required": ["level"]},
+      "then": {"properties": {"parent": {"$ref": "#/$defs/id"}}, "required": ["parent"]},
+      "else": {"properties": {"parent": false}}
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "label"],
+      "properties": {
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/label"},
+        "kind": {"enum": ["flow", "value", "signal"], "default": "flow"}
+      }
+    },
+    "nextPrompts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["integrated", "category"],
+      "properties": {
+        "integrated": {"$ref": "#/$defs/prompt"},
+        "category": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 12,
+          "propertyNames": {"$ref": "#/$defs/id"},
+          "additionalProperties": {"$ref": "#/$defs/prompt"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "frontmatter": "---\nname: precode-architect\ndescription: \"Designs one opinionated, director-level blueprint when the user plans, connects, or breaks down a system or idea; narrows broad asks one question at a time. Apps, games, AI pipelines, business models, stories, UI, ops. Draws Macro/Micro maps. Not for coding, debugging, code review, or data charts.\"\nlicense: MIT\ncompatibility: \"Works in any Agent Skills client. The bundled renderer needs Python 3.11+ (standard library only, no network); without Python or a shell, the agent writes the Mermaid by hand.\"\nmetadata:\n  version: \"1.0.0\"\n---\n",
+  "command": "python3 <skill-dir>/scripts/render_blueprint.py --input blueprints/<slug>.blueprint.json --output-dir blueprints/<slug> --json",
+  "templates": [
+    "Use precode-architect. Redraw the Integrated (Macro) blueprint for <Title> from <spec-path>: show how <Categories> connect. One opinionated design, functional blocks only, no code.",
+    "Use precode-architect. Zoom into the <Category> Category (Micro) blueprint for <Title> from <spec-path>: every block in <Category> with its job, rules, and done-when check, plus the outside blocks it touches. One design, no code.",
+    "Use precode-architect. Redraw the Integrated (Macro) blueprint for <Title>: show how <Categories> connect. Key blocks: <Blocks>. One opinionated design, functional blocks only, no code.",
+    "Use precode-architect. Zoom into the <Category> Category (Micro) blueprint for <Title>: every block in <Category> with its job, rules, and done-when check, plus the outside blocks it touches. Key blocks: <Blocks>. One design, no code."
+  ],
+  "local_rules": "**Local coding rules.** Workspace rules such as AGENTS.md, CLAUDE.md, GEMINI.md, or style guides govern code. While this skill is active you are producing a blueprint, not code, so do not turn blocks into classes, files, frameworks, or patterns those rules mention. Their rules on safety, privacy, file locations, and language still apply.",
+  "triggers": [
+    "If Step 0 finds the request broad, read `## Narrowing funnel` in `references/domain-lenses.md` before asking.",
+    "Before choosing blocks, read the `## Lens: <domain>` section of `references/domain-lenses.md` for the domain you picked.",
+    "Before writing or editing a spec, read `references/blueprint-format.md`.",
+    "Read `references/rendering-and-handoff.md` only when the host documents an inline visual channel, when you must write the Mermaid by hand, or when the user asks to hand the work to an AI coder or a design AI."
+  ],
+  "prompts": {
+    "automation-macro": "Design an end-to-end automated social media trend monitor and newsletter publishing pipeline for a solo indie maker.",
+    "idle-game-macro": "Design a free-to-play mobile idle mining game connecting monetization (BM), in-game soft/hard currency loops, and backend cloud save/anti-cheat architecture.",
+    "invoice-client-micro": "I'm building a B2B invoice-approval SaaS app. Break down just the client-side approval dashboard and notification flow so I can hand it off to an AI coder.",
+    "studio-membership-macro": "Design one sustainable membership model for a neighborhood ceramics studio. Connect trial workshops, recurring fees, kiln capacity, and renewal. I have not chosen a price.",
+    "mystery-midpoint-micro": "Zoom in on the midpoint reveal in a coastal mystery. Connect a clue, the protagonist's mistaken belief, and the choice it forces. Stay within the scene, make reasonable assumptions, and do not ask follow-up questions.",
+    "newsletter-retry-micro": "A solo indie maker collects social trends and publishes an approved weekly newsletter. Zoom in on publication retries after a delivery timeout. Trace the approved issue to the provider receipt and give the next AI a scoped handoff.",
+    "compare-backend-verdict": "We're a 2-person team building a B2B scheduling SaaS. Compare a modular monolith, microservices, and serverless functions for our backend, and tell me which one to use.",
+    "narrow-mobile-game": "I want to build a mobile game.",
+    "narrow-ai-money": "Help me build an AI automation workflow to make money.",
+    "exit-ramp-productivity": "I want to build a productivity app. Don't ask me anything, just decide for me and draw it.",
+    "follow-up-micro-reuse": "Here is my saved blueprint: evals/files/idle-mining.blueprint.json. Zoom into just the cloud save and anti-cheat part.",
+    "onboarding-micro-design": "Zoom into just the onboarding flow of my habit tracker app (screens, empty states, first small win) so a design AI can mock it up.",
+    "narrow-turn2-rung2": "Earlier I said I want to build a mobile game, and you asked who it is for. My answer: casual commuters who play in two-minute breaks on the subway.",
+    "narrow-cap-to-blueprint": "We already did four narrowing turns for my AI automation workflow: (1) solo indie makers paying for a weekly brief, (2) collect trends, rank, draft, approve, and send, (3) human approves every issue, (4) I don't know about the rest\u2014just use your default. Now draw it."
+  }
+}
