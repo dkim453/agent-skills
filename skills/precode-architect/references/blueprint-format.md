@@ -136,7 +136,7 @@ Run a shell command with the standard invocation (try `python3`, `python`, and `
 python3 <skill-dir>/scripts/render_blueprint.py --input blueprints/<slug>.blueprint.json --output-dir blueprints/<slug> --json
 ```
 
-- **Flags:** `--input PATH|-` (required), `--output-dir DIR` (required unless `--validate-only`), `--view macro|micro:ID`, `--format html|mermaid|widget|all` (omitted writes `blueprint.html` and `blueprint.mmd`), `--validate-only`, `--json`, `--help`.
+- **Flags:** `--input PATH|-` (required), `--output-dir DIR` (required unless `--validate-only`), `--view macro|micro:<id>`, `--format html|mermaid|widget|all` (omitted writes `blueprint.html` and `blueprint.mmd`), `--validate-only`, `--json`, `--help`.
 - **Exit codes & statuses:** `0` (`rendered` or `validated`), `2` (`invalid` or `usage_error` — fix from `errors`, at most 3 total attempts: 1 initial plus 2 retries), `3` (`io_error` — fall back). Exit `1` never happens intentionally.
 - **JSON envelope keys (in order):** `ok`, `status`, `schema` (`vibe-blueprint-result/1`), `view`, `output_dir`, `artifacts` (`format`, `path`, `sha256`, `bytes`), `mermaid`, `warnings`, `errors`, `stats` (`categories`, `nodes`, `macro_nodes`, `micro_nodes`, `edges`, `critical`, `view_nodes`, `view_edges`, `boundary_nodes`).
 - **Fixed outputs in `--output-dir`:** `blueprint.html`, `blueprint.mmd`, and (with `--format widget|all`) `blueprint.widget.json`.

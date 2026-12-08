@@ -182,7 +182,7 @@ def maximum_sample():
     spec["nodes"] = nodes
     spec["edges"] = [{"from": nodes[i % 120]["id"], "to": nodes[(i % 120 + 1 + i // 120) % 120]["id"],
                       "label": "E" * 40} for i in range(300)]
-    spec["next_prompts"]["category"] = {c["id"]: "P" * 600 for c in spec["categories"]}
+    spec["next_prompts"] = {"integrated": "P" * 600, "category": {c["id"]: "P" * 600 for c in spec["categories"]}}
     return spec
 
 

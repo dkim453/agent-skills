@@ -47,10 +47,10 @@ Ask for the first missing rung only, in one sentence ending with `?` (or `U+FF1F
 
 - **Good (game):** Who is this game for—I'd default to commuters playing three-minute puzzle bursts; is that it, or who should it be instead?
 - **Good (automation):** Who pays for this workflow—I'd default to indie makers buying a weekly curated trend brief; is that it, or who should it be instead?
-- **Good (product-app):** What recurring headache should this app solve first—I'd default to shift handoff checklists for small clinic teams; is that it, or who should it be instead?
-- **Good (business-ops):** What single repeatable offer drives revenue here—I'd default to a monthly neighborhood studio membership with booked bench hours; is that it, or who should it be instead?
-- **Good (story-world):** What central conflict keeps readers turning the page—I'd default to an investigator uncovering a coastal town's buried pact; is that it, or who should it be instead?
-- **Good (design-ux):** What single first-session win proves the app's value—I'd default to logging one habit in under thirty seconds; is that it, or who should it be instead?
+- **Good (product-app):** What recurring headache should this app solve first—I'd default to shift handoff checklists for small clinic teams; is that it, or what should it be instead?
+- **Good (business-ops):** What single repeatable offer drives revenue here—I'd default to a monthly neighborhood studio membership with booked bench hours; is that it, or what should it be instead?
+- **Good (story-world):** What central conflict keeps readers turning the page—I'd default to an investigator uncovering a coastal town's buried pact; is that it, or what should it be instead?
+- **Good (design-ux):** What single first-session win proves the app's value—I'd default to logging one habit in under thirty seconds; is that it, or what should it be instead?
 - **Banned — menu:** Which genre do you want: (1) idle miner, (2) roguelike deckbuilder, or (3) match-three puzzle?
 - **Banned — two questions:** Who is your target audience, and how do you plan to monetize them in month one?
 - **Banned — stack question:** Should we build the mobile client with Unity or Flutter, and host the backend on Firebase?
