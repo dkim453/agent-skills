@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-ZmVJiLFv8uqSfJJqu7clguYotJNzCBTYbCzB1xYgVSQ='; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<style>
+:root {
+  color-scheme: light dark;
+  --ink: #172d2b; --muted: #4e625e; --paper: #f6f7f2; --panel: #fffefa;
+  --line: #cbd5ca; --soft: #edf3ec; --accent: #155e52; --active: #155e52; --on: #fff;
+  --risk: #ad3931; --flow: #687b77; --value: #39774b; --signal: #94642f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e7ede3; --muted: #b2c0b6; --paper: #14201f; --panel: #1b2927;
+    --line: #42544e; --soft: #253732; --accent: #9cd6bb; --active: #a8d7bf; --on: #152b24;
+    --risk: #ff9a89; --flow: #9eafa8; --value: #9acb97; --signal: #edb470;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 Inter, "Segoe UI", sans-serif; }
+main { width: min(100%, 1920px); margin: auto; padding: clamp(12px, 2.4vw, 42px); }
+h1, h2, h3, p, dl, pre { margin: 0; }
+h1 { max-width: 28ch; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1.06; letter-spacing: -.045em; overflow-wrap: anywhere; }
+h2 { font-size: 1.1rem; line-height: 1.35; }
+h3 { font-size: 1rem; }
+button, textarea { color: inherit; font: inherit; }
+button { cursor: pointer; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: .45rem .8rem; }
+button:hover { border-color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+header { display: grid; align-items: end; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 2rem; padding: .7rem 0 1.8rem; }
+.domain { color: var(--accent); font-weight: 700; font-size: .85rem; letter-spacing: .035em; margin-bottom: .65rem; }
+.thesis { max-width: 74ch; margin-top: .85rem; overflow-wrap: anywhere; }
+.assumptions { border-left: 2px solid var(--line); padding-left: 1.1rem; color: var(--muted); overflow-wrap: anywhere; }
+.assumptions summary { font-size: .85rem; }
+.assumptions ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+.workspace, .source, .outline { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; }
+.workspace { overflow: hidden; }
+.map-head { padding: .9rem 1.2rem; }
+.map-tools { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .55rem; }
+.map-actions { display: flex; align-items: center; gap: .65rem; }
+#inspect-selected { color: var(--accent); font-size: .83rem; }
+#map-scale { font-size: .83rem; }
+nav { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; }
+.view-label, .hint { color: var(--muted); font-size: .84rem; }
+.view-label { margin-inline: .45rem .1rem; }
+.view-button { text-align: left; overflow-wrap: anywhere; font-size: .86rem; }
+.view-button[aria-pressed="true"] { background: var(--active); color: var(--on); border-color: var(--active); }
+.canvas { min-width: 0; border-top: 1px solid var(--line); background: var(--soft); }
+.diagram { overflow: auto; max-height: 70vh; }
+.map { display: block; width: 100%; height: auto; }
+.canvas[data-scale="actual"] .map { width: var(--map-width); }
+.canvas[data-scale="fit"] .map { width: 100%; }
+#scroll-hint { padding: .35rem 1rem; }
+.lane { font-size: 13px; font-weight: 700; fill: var(--ink); }
+.lane-rule { stroke: var(--tone); stroke-width: 3; }
+.focus-lane { fill: var(--accent); fill-opacity: .07; stroke: var(--accent); stroke-opacity: .24; }
+.focus-badge rect { fill: var(--active); }
+.focus-badge text { fill: var(--on); font-size: 11px; font-weight: 700; }
+.tone-0 { --tone: #568e78; } .tone-1 { --tone: #c3894b; } .tone-2 { --tone: #748fb7; }
+.tone-3 { --tone: #b07d9b; } .tone-4 { --tone: #8e9562; }
+.block { cursor: pointer; }
+.card { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.block.critical .card { stroke: var(--risk); stroke-width: 3; }
+.block.boundary .card { stroke-dasharray: 5 4; }
+.block:hover .card, .block:focus .card, .block.selected .card { fill: var(--soft); stroke-width: 3; }
+.block:focus, .block.selected { outline: none; }
+.block:focus .card, .block.selected .card { filter: drop-shadow(0 0 2px var(--accent)); }
+.kind { fill: var(--muted); font-size: 11px; font-weight: 650; }
+.block-label { fill: var(--ink); font-size: 14px; font-weight: 650; }
+.edge { fill: none; stroke-linejoin: round; }
+.edge-flow { stroke: var(--flow); stroke-width: 1.5; marker-end: var(--flow-tip); } .tip-flow { fill: var(--flow); }
+.edge-value { stroke: var(--value); stroke-width: 3; marker-end: var(--value-tip); } .tip-value { fill: var(--value); }
+.edge-signal { stroke: var(--signal); stroke-width: 1.75; stroke-dasharray: 4 3; marker-end: var(--signal-tip); } .tip-signal { fill: var(--signal); }
+.edge-label rect { fill: var(--panel); stroke: var(--flow); }
+.edge-label text { fill: var(--ink); font: 700 11px Inter, sans-serif; text-anchor: middle; }
+.has-selection .edge:not(.edge-active) { opacity: .16; }
+.has-selection .edge-label:not(.edge-active), .dense-map .edge-label:not(.edge-active) { visibility: hidden; }
+.has-selection .block:not(.selected):not(.neighbor-active) { opacity: .38; }
+.edge.edge-active { stroke-width: 3; } .edge-value.edge-active { stroke-width: 4; }
+.edge-label.edge-active rect { fill: var(--active); stroke: var(--accent); }
+.edge-label.edge-active text { fill: var(--on); }
+.neighbor-active .card { stroke: var(--accent); stroke-width: 2; }
+.inspector { min-width: 0; border-top: 1px solid var(--line); padding: .9rem 1.2rem; overflow-wrap: anywhere; }
+.inspector small, #empty-panel, #node-meta { color: var(--muted); }
+#empty-panel, #node-summary, #node-meta { margin-top: .45rem; }
+.inspector h3 { margin-top: .9rem; }
+.inspector ul { margin: .35rem 0; padding-left: 1.15rem; }
+.panel-columns { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 1.1rem; }
+.connections { list-style: none; padding-left: 0 !important; }
+.connection-number { display: inline-block; min-width: 1.7em; margin-right: .4em; border: 1px solid var(--line); border-radius: 8px; text-align: center; font-size: .85em; font-weight: 700; }
+.neighbor { color: var(--accent); text-align: left; background: none; border: 0; text-decoration: underline; padding: .15rem 0; }
+.legend { border-top: 1px solid var(--line); padding: .6rem 1.2rem; font-size: .84rem; color: var(--muted); }
+summary { cursor: pointer; font-weight: 650; color: var(--ink); }
+.legend dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .2rem 1rem; margin-top: .65rem; }
+dt { font-weight: 650; } dd { margin: 0; }
+.resources { display: grid; gap: .8rem; margin-top: 1rem; }
+.source, .outline { padding: 1rem 1.2rem; min-width: 0; }
+.source-head { display: flex; align-items: center; justify-content: space-between; gap: .65rem; }
+.source pre { white-space: pre-wrap; overflow-wrap: anywhere; margin-top: .7rem; font: inherit; }
+#mermaid { font: .8rem/1.5 ui-monospace, monospace; }
+.outline section { margin-top: 1rem; } .outline dt { margin-top: .5rem; } .outline dd { color: var(--muted); overflow-wrap: anywhere; }
+.open-question { margin-top: .9rem; padding: .75rem 1rem; border-left: 3px solid var(--accent); }
+.open-question p { margin-top: .2rem; overflow-wrap: anywhere; }
+#tip { position: fixed; z-index: 2; pointer-events: none; max-width: min(21rem, calc(100vw - 24px)); background: var(--ink); color: var(--paper); padding: .5rem .75rem; border-radius: 6px; overflow-wrap: anywhere; font-size: .88rem; }
+#copy-buffer { width: 100%; padding: .5rem; } #copy-status { color: var(--muted); }
+@media (max-width: 720px) {
+  header, .panel-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .assumptions { margin-top: 1rem; }
+  .view-label { margin-inline: .1rem; }
+}
+@media (max-width: 640px) {
+  .map { width: var(--map-width); }
+  .map-head, .inspector { padding: .65rem .8rem; }
+}
+@media (max-height: 700px) {
+  main { padding: 10px clamp(10px, 2vw, 26px); }
+  header { align-items: start; padding: 0 0 .55rem; gap: .7rem; }
+  h1 { font-size: clamp(1.35rem, 3vw, 1.8rem); }
+  .domain { margin: 0 0 .1rem; font-size: .7rem; }
+  .thesis { margin-top: .25rem; font-size: .86rem; }
+  .assumptions { margin: 0; font-size: .8rem; }
+  .map-head { padding: .4rem .75rem; }
+  .map-tools { margin-bottom: .25rem; }
+  .map-head button { padding: .22rem .55rem; }
+  .diagram { min-height: 52vh; max-height: 72vh; }
+}
+</style>
+</head>
+<body>
+<main>
+<header><div><p class="domain">{{domain}}</p><h1>{{title}}</h1><p class="thesis">{{thesis}}</p></div>{{assumptions}}</header>
+<section class="workspace" aria-label="Interactive blueprint">
+<div class="map-head"><div class="map-tools"><h2>System map</h2><div class="map-actions"><a id="inspect-selected" href="#node-label" hidden>View block details</a><button type="button" id="map-scale" aria-label="Actual size / Fit to view" aria-pressed="false" aria-controls="map-canvas">Actual size</button></div></div>
+<nav aria-label="Blueprint views">{{buttons}}</nav></div>
+<div class="canvas" id="map-canvas"><p class="hint" id="scroll-hint" hidden>Swipe horizontally to inspect the full map.</p>{{diagrams}}</div>
+<aside class="inspector" aria-label="Block details"><h2>Block details</h2>
+<p id="empty-panel">Select a block to trace its numbered connections and see its rules.</p>
+<div id="panel" hidden><h3 id="node-label" tabindex="-1"></h3><p id="node-meta"></p><div class="panel-columns"><div><p id="node-summary"></p>
+<ul id="node-details"></ul></div><div><h3>Incoming</h3><ul class="connections" id="incoming"></ul></div><div><h3>Outgoing</h3><ul class="connections" id="outgoing"></ul></div></div>
+<button type="button" id="close-panel">Close details</button></div></aside>
+<details class="legend"><summary>Map legend</summary><dl>
+<dt>Who acts</dt><dd>A participant</dd><dt>Input</dt><dd>Where work or value enters</dd>
+<dt>Step</dt><dd>A unit of work</dd><dt>Check</dt><dd>A decision or guardrail</dd>
+<dt>Record</dt><dd>State kept for later</dd><dt>Output</dt><dd>Where results leave the system or value is spent</dd>
+<dt>Outside service</dt><dd>A system outside the design</dd>
+<dt>Flow</dt><dd>A solid arrow carries work</dd><dt>Value</dt><dd>A thick arrow carries value</dd><dt>Signal</dt><dd>A dashed arrow carries a trigger</dd>
+<dt>Failure point</dt><dd>A red outline marks a block where the system can break</dd><dt>Boundary block</dt><dd>A dashed outline marks an adjacent category</dd></dl></details>
+</section>
+{{question}}
+<div class="resources">
+<section class="source"><div class="source-head"><h2>Prompt for this view</h2><button type="button" data-copy="next-prompt">Copy prompt</button></div><p class="hint">Pick a part above to switch to its zoom-in prompt.</p><pre id="next-prompt">{{prompt}}</pre></section>
+{{handoff}}
+<details class="source"><summary>Mermaid source</summary><pre id="mermaid"></pre><button type="button" data-copy="mermaid">Copy Mermaid</button></details>
+<details class="outline"><summary>Blueprint outline</summary>{{outline}}</details>
+<textarea id="copy-buffer" aria-label="Text to copy" readonly hidden></textarea><p id="copy-status" role="status"></p>
+</div>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script type="application/json" id="vb-data">{{data}}</script>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const data = JSON.parse(byId("vb-data").textContent);
+function unpackTextList(value) {
+  if (Array.isArray(value)) return value;
+  const bytes = Uint8Array.from(atob(value.utf8), c => c.charCodeAt(0));
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+data.edgeLabels = unpackTextList(data.edgeLabels);
+for (const node of data.nodes) if (node.details) node.details = unpackTextList(node.details);
+const buttons = Array.from(document.querySelectorAll("[data-view]"));
+const diagrams = Array.from(document.querySelectorAll("[data-diagram]"));
+const tip = byId("tip");
+let active = data.initial;
+let selected = null;
+
+function sourceFor(index) {
+  return data.views[index].lines.map(i => {
+    const line = data.sourceLines[i];
+    return typeof line === "string" ? line : line[0] + '"' + data.sourceLabels[line[1]] + '"' + line[2];
+  }).join("\n") + "\n";
+}
+byId("mermaid").textContent = sourceFor(active);
+
+function edgeCaption(original, extra) {
+  return data.edgeLabels[original] + (extra ? " (+" + extra + ")" : "");
+}
+
+const graphics = diagrams.map((diagram, index) => {
+  const svg = diagram.querySelector(".map");
+  const paths = Array.from(svg.querySelectorAll(".edge"));
+  const blocks = new Map(Array.from(svg.querySelectorAll("[data-node]"), node => [Number(node.dataset.node), node]));
+  const layer = svg.querySelector(".edge-labels");
+  const badges = paths.map((path, number) => {
+    const [, , original, extra] = data.views[index].edges[number];
+    const element = tag => document.createElementNS(svg.namespaceURI, tag);
+    const title = element("title");
+    title.textContent = edgeCaption(original, extra);
+    path.append(title);
+    const badge = element("g");
+    badge.setAttribute("class", "edge-label");
+    badge.setAttribute("transform", "translate(" + path.dataset.badge + ")");
+    const plate = element("rect");
+    plate.setAttribute("x", "-13");
+    plate.setAttribute("y", "-8");
+    plate.setAttribute("width", "26");
+    plate.setAttribute("height", "16");
+    plate.setAttribute("rx", "7");
+    const label = element("text");
+    label.setAttribute("y", "4");
+    label.textContent = String(number + 1);
+    badge.append(title.cloneNode(true), plate, label);
+    layer.append(badge);
+    return badge;
+  });
+  svg.classList.toggle("dense-map", paths.length > 35);
+  return {svg, paths, badges, blocks};
+});
+
+const canvas = byId("map-canvas");
+const scaleButton = byId("map-scale");
+const narrow = window.matchMedia("(max-width: 640px)");
+let preferredActual = null;
+function updateScale() {
+  const actual = preferredActual === null ? narrow.matches : preferredActual;
+  canvas.dataset.scale = actual ? "actual" : "fit";
+  scaleButton.setAttribute("aria-pressed", String(actual));
+  scaleButton.textContent = actual ? "Fit to view" : "Actual size";
+  const diagram = diagrams[active];
+  byId("scroll-hint").hidden = !(narrow.matches && diagram.scrollWidth > diagram.clientWidth + 1);
+}
+scaleButton.addEventListener("click", () => {
+  preferredActual = canvas.dataset.scale !== "actual";
+  updateScale();
+});
+window.addEventListener("resize", updateScale);
+updateScale();
+const assumptions = document.querySelector(".assumptions");
+if (assumptions) {
+  const compact = window.matchMedia("(max-height: 700px), (max-width: 640px)");
+  const compactHeader = () => { assumptions.open = !compact.matches; };
+  compact.addEventListener("change", compactHeader);
+  compactHeader();
+}
+
+function clearSelection() {
+  if (selected) {
+    const svg = graphics[active].svg;
+    svg.classList.remove("has-selection");
+    for (const item of svg.querySelectorAll(".edge-active, .neighbor-active")) {
+      item.classList.remove("edge-active", "neighbor-active");
+    }
+    selected.classList.remove("selected");
+  }
+  selected = null;
+  byId("inspect-selected").hidden = true;
+  byId("panel").hidden = true;
+  byId("empty-panel").hidden = false;
+  tip.hidden = true;
+}
+
+function switchView(index) {
+  clearSelection();
+  active = index;
+  buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+  diagrams.forEach((diagram, i) => { diagram.hidden = i !== index; });
+  byId("next-prompt").textContent = data.views[index].prompt;
+  byId("mermaid").textContent = sourceFor(index);
+  updateScale();
+  byId("copy-buffer").hidden = true;
+  byId("copy-status").textContent = "";
+}
+
+function connections(list, index, incoming) {
+  list.replaceChildren();
+  const drawing = graphics[active];
+  for (const [number, [start, end, original, extra]] of data.views[active].edges.entries()) {
+    if ((incoming ? end : start) !== index) continue;
+    const other = incoming ? start : end;
+    const caption = edgeCaption(original, extra);
+    const neighbor = drawing.blocks.get(other);
+    neighbor.classList.add("neighbor-active");
+    drawing.paths[number].classList.add("edge-active");
+    drawing.badges[number].classList.add("edge-active");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "neighbor";
+    const badge = document.createElement("span");
+    badge.className = "connection-number";
+    badge.textContent = String(number + 1);
+    button.textContent = " " + caption + " \u00b7 " + data.nodes[other].label;
+    button.prepend(badge);
+    button.addEventListener("click", () => {
+      neighbor.focus();
+      openBlock(neighbor);
+    });
+    const item = document.createElement("li");
+    item.append(button);
+    list.append(item);
+  }
+  if (!list.childElementCount) {
+    const item = document.createElement("li");
+    item.textContent = "None in this view";
+    list.append(item);
+  }
+}
+
+function openBlock(block) {
+  clearSelection();
+  selected = block;
+  block.classList.add("selected");
+  graphics[active].svg.classList.add("has-selection");
+  const index = Number(block.dataset.node);
+  const node = data.nodes[index];
+  const category = data.categories[node.category];
+  byId("node-label").textContent = node.label;
+  const meta = [category, data.kinds[node.kind || "step"], node.level === "micro" ? "Micro" : "Macro"];
+  if (node.critical) meta.push("Failure point");
+  byId("node-meta").textContent = meta.join(" \u00b7 ");
+  byId("node-summary").textContent = node.summary;
+  const details = byId("node-details");
+  details.replaceChildren();
+  for (const line of node.details || []) {
+    const item = document.createElement("li");
+    item.textContent = line;
+    details.append(item);
+  }
+  connections(byId("incoming"), index, true);
+  connections(byId("outgoing"), index, false);
+  byId("empty-panel").hidden = true;
+  byId("panel").hidden = false;
+  byId("inspect-selected").hidden = false;
+}
+
+function showTip(block) {
+  const node = data.nodes[Number(block.dataset.node)];
+  tip.textContent = node.label + ": " + node.summary;
+  tip.hidden = false;
+  const box = block.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(box.left, window.innerWidth - tip.offsetWidth - 8)) + "px";
+  const top = box.bottom + 7;
+  tip.style.top = Math.max(8, top + tip.offsetHeight < window.innerHeight ? top : box.top - tip.offsetHeight - 7) + "px";
+}
+
+for (const button of buttons) button.addEventListener("click", () => switchView(Number(button.dataset.view)));
+for (const diagram of diagrams) {
+  const getBlock = event => event.target.closest("[data-node]");
+  for (const eventName of ["pointerover", "focusin"]) {
+    diagram.addEventListener(eventName, event => { const block = getBlock(event); if (block) showTip(block); });
+  }
+  for (const eventName of ["pointerout", "focusout", "scroll"]) {
+    diagram.addEventListener(eventName, () => { tip.hidden = true; });
+  }
+  diagram.addEventListener("click", event => { const block = getBlock(event); if (block) openBlock(block); });
+  diagram.addEventListener("keydown", event => {
+    const block = getBlock(event);
+    if (block && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      openBlock(block);
+    }
+  });
+}
+function closePanel() {
+  const previous = selected;
+  if (previous) previous.focus();
+  clearSelection();
+}
+byId("close-panel").addEventListener("click", closePanel);
+document.addEventListener("keydown", event => { if (event.key === "Escape") closePanel(); });
+
+for (const button of document.querySelectorAll("[data-copy]")) {
+  button.addEventListener("click", async () => {
+    const text = byId(button.dataset.copy).textContent;
+    const buffer = byId("copy-buffer");
+    buffer.hidden = true;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        byId("copy-status").textContent = "Copied.";
+        return;
+      } catch (error) { /* A local file may have no clipboard permission. */ }
+    }
+    buffer.hidden = false;
+    buffer.value = text;
+    buffer.focus();
+    buffer.select();
+    byId("copy-status").textContent = "Text selected. Use your device's Copy command.";
+  });
+}
+</script>
+</body>
+</html>
