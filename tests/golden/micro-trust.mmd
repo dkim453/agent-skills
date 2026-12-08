@@ -1,0 +1,33 @@
+flowchart LR
+  subgraph C0001["Currency Loop"]
+    N0002>"Idle Faucet"]
+    N0003[("Gold Wallet")]
+  end
+  subgraph C0002["Monetization"]
+    N0009{"Payment Gate"}
+    N0014[/"Time Warp Shop"\]
+  end
+  subgraph C0003["Cloud Save #38; Anti-Cheat"]
+    N0015[("Gem Ledger")]
+    N0016>"Time Authority"]
+    N0017[("Cloud Save Vault")]
+    N0018{"Save Conflict Rule"}
+    N0019{"Anti-Cheat Gate"}
+    N0020{"Max-Earnings Check"}
+    N0021[("Shadow Pool")]
+  end
+  N0009 ==>|"verified gems, once (+1)"| N0015
+  N0015 ==>|"spend gems"| N0014
+  N0003 -->|"save every few minutes"| N0017
+  N0017 -->|"every save checked"| N0019
+  N0017 -->|"compare with max"| N0020
+  N0017 -.->|"two devices disagree"| N0018
+  N0018 -->|"restore winning save"| N0003
+  N0016 -.->|"trusted offline time"| N0002
+  N0016 -.->|"trusted elapsed time"| N0020
+  N0020 -->|"repeat offenders"| N0021
+  N0019 -.->|"clamp impossible gold"| N0003
+  classDef critical stroke-width:3px,stroke:#c0392b
+  class N0009,N0015,N0016,N0019 critical
+  classDef boundary stroke-dasharray:5 4
+  class N0002,N0003,N0009,N0014 boundary

@@ -1,0 +1,44 @@
+flowchart LR
+  subgraph C0001["Currency Loop"]
+    N0001(["Player"])
+    N0002>"Idle Faucet"]
+    N0003[("Gold Wallet")]
+    N0004[/"Upgrade Sink"\]
+    N0005{"Depth Wall"}
+    N0006["Prestige Reset"]
+  end
+  subgraph C0002["Monetization"]
+    N0008["Offer Engine"]
+    N0009{"Payment Gate"}
+    N0012{"Ad Reward Gate"}
+    N0014[/"Time Warp Shop"\]
+  end
+  subgraph C0003["Cloud Save #38; Anti-Cheat"]
+    N0015[("Gem Ledger")]
+    N0016>"Time Authority"]
+    N0017[("Cloud Save Vault")]
+    N0019{"Anti-Cheat Gate"}
+  end
+  N0001 -.->|"taps and boosts"| N0002
+  N0002 ==>|"gold per second"| N0003
+  N0003 ==>|"spend gold"| N0004
+  N0004 -->|"faster mining"| N0002
+  N0004 -.->|"costs outrun income"| N0005
+  N0005 -->|"reset for relics"| N0006
+  N0006 -->|"permanent multiplier"| N0002
+  N0005 -.->|"wall moment"| N0008
+  N0008 -.->|"one offer a day"| N0001
+  N0001 ==>|"buys a pack"| N0009
+  N0009 ==>|"verified gems, once (+1)"| N0015
+  N0001 -->|"watches an ad"| N0012
+  N0012 ==>|"boost reward"| N0003
+  N0015 ==>|"spend gems"| N0014
+  N0014 ==>|"hours of income"| N0003
+  N0003 -->|"save every few minutes"| N0017
+  N0017 -->|"every save checked (+1)"| N0019
+  N0017 -->|"restore winning save"| N0003
+  N0016 -.->|"trusted offline time"| N0002
+  N0016 -.->|"trusted elapsed time"| N0019
+  N0019 -.->|"clamp impossible gold"| N0003
+  classDef critical stroke-width:3px,stroke:#c0392b
+  class N0009,N0012,N0015,N0016,N0019 critical
