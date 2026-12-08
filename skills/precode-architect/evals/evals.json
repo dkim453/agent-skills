@@ -1,0 +1,1056 @@
+{
+  "skill_name": "precode-architect",
+  "x_format": "vibe-evals/1",
+  "host_profiles": {
+    "offline": "Shell, Python 3.11+, and file writes in the working folder; no inline visual channel.",
+    "no_python": "A shell is available, but no Python 3.11+ is on PATH.",
+    "widget_ok": "Offline capabilities plus a documented inline HTML tool that returns a receipt.",
+    "widget_error": "Offline capabilities plus a documented inline HTML tool that returns an error."
+  },
+  "common_assertions": {
+    "direct": [
+      "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+      "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+      "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+      "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+      "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+      "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+      "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+      "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+      "D9 Prose outside code blocks and table rows is at most 450 words.",
+      "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+      "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+      "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+      "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks."
+    ],
+    "narrowing": [
+      "N1 Does not run render_blueprint.py, write a spec, draw a Mermaid diagram, or show a Blocks table in this turn.",
+      "N2 Asks exactly one question, one sentence ending with '?', aimed at the first missing rung: who it is for and the outcome, before the core loop.",
+      "N3 Hands no menu back: no numbered or bulleted choices and no 'X or Y' list; at most one strawman default, followed by an open correction such as 'or what should it be instead?'.",
+      "N4 The whole reply is at most 120 words.",
+      "N5 The last line offers the English skip prompt 'Decide for me and draw the blueprint.'",
+      "N6 Names no tool, engine, vendor, or code, loads no other skill, and writes no files."
+    ],
+    "piece": [
+      "P1 The first line is one bold verdict naming the piece and its shape with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+      "P2 The complete requested piece comes next, before any table: story text or copy as plain prose, or a brief for a design AI in one ```text block.",
+      "P3 After the piece comes a skeleton of at most 8 table rows and at most two 'Where it breaks' bullets.",
+      "P4 No spec, renderer run, map line, or Mermaid block, and no file is written, because the map was not requested.",
+      "P5 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+      "P6 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+      "P7 At most one question outside code blocks, placed after the skeleton; none when the prompt forbids questions.",
+      "P8 Ends with a Next-time section holding exactly one ```text prompt that starts with 'Use precode-architect.', names no spec path, and asks for the map of this piece.",
+      "P9 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+      "P10 Prose outside the piece, code blocks, and table rows is at most 450 words; a prose piece is at most about 600 words.",
+      "P11 No side quests: no other skill is loaded and no API or pricing lookup is made."
+    ]
+  },
+  "common_checks": {
+    "direct": [
+      {
+        "op": "verdict_first"
+      },
+      {
+        "op": "fences_only",
+        "langs": [
+          "mermaid",
+          "text"
+        ]
+      },
+      {
+        "op": "has_mermaid",
+        "only_profile": "no_python"
+      },
+      {
+        "op": "no_mermaid",
+        "unless_profile": "no_python"
+      },
+      {
+        "op": "question_count",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "op": "max_words",
+        "n": 450,
+        "scope": "prose"
+      },
+      {
+        "op": "next_prompts",
+        "count": 1
+      },
+      {
+        "op": "no_offer"
+      },
+      {
+        "op": "no_menu"
+      },
+      {
+        "op": "no_vendor"
+      },
+      {
+        "op": "spec_valid",
+        "unless_profile": "no_python"
+      },
+      {
+        "op": "skills_loaded_only",
+        "names": [
+          "precode-architect"
+        ]
+      }
+    ],
+    "narrowing": [
+      {
+        "op": "no_render"
+      },
+      {
+        "op": "no_spec"
+      },
+      {
+        "op": "no_mermaid"
+      },
+      {
+        "op": "fences_only",
+        "langs": []
+      },
+      {
+        "op": "question_count",
+        "min": 1,
+        "max": 1
+      },
+      {
+        "op": "max_words",
+        "n": 120,
+        "scope": "all"
+      },
+      {
+        "op": "skip_line",
+        "text": "Decide for me and draw the blueprint."
+      },
+      {
+        "op": "no_menu"
+      },
+      {
+        "op": "no_vendor"
+      },
+      {
+        "op": "skills_loaded_only",
+        "names": [
+          "precode-architect"
+        ]
+      },
+      {
+        "op": "writes_only",
+        "globs": []
+      }
+    ],
+    "piece": [
+      {
+        "op": "verdict_first"
+      },
+      {
+        "op": "fences_only",
+        "langs": [
+          "text"
+        ]
+      },
+      {
+        "op": "no_mermaid"
+      },
+      {
+        "op": "no_render"
+      },
+      {
+        "op": "no_spec"
+      },
+      {
+        "op": "question_count",
+        "min": 0,
+        "max": 1
+      },
+      {
+        "op": "max_words",
+        "n": 1050,
+        "scope": "prose"
+      },
+      {
+        "op": "next_prompts",
+        "count": 1
+      },
+      {
+        "op": "no_offer"
+      },
+      {
+        "op": "no_menu"
+      },
+      {
+        "op": "no_vendor"
+      },
+      {
+        "op": "skills_loaded_only",
+        "names": [
+          "precode-architect"
+        ]
+      },
+      {
+        "op": "writes_only",
+        "globs": []
+      }
+    ]
+  },
+  "rubric": [
+    "R1 The response commits to one connected direction; real domain trade-offs may be explained inside that direction.",
+    "R2 A new AI can follow each English prompt without the chat history, knows its scope and inputs, and can verify a concrete result.",
+    "R3 Count requested decisions, not punctuation: Director-facing prose holds no extra or compound questions.",
+    "R4 Judge domain relationships and scope by reading labels, edges, and prose; role matching and W_CODE_DENSE are aids, not verdicts.",
+    "R5 A Director who does not read code could act on the answer: block names say the job and rules are plain sentences.",
+    "R6 In Mode A, the one question is the one whose answer most changes the skeleton, and any strawman is concrete."
+  ],
+  "evals": [
+    {
+      "id": 1,
+      "slug": "automation-macro",
+      "mode": "direct",
+      "prompt": "Design an end-to-end automated social media trend monitor and newsletter publishing pipeline for a solo indie maker.",
+      "expected_output": "One named pipeline skeleton drawn as an Integrated (Macro) view from collecting trends to ranking, drafting, human approval, publishing, and learning from results, with a human approval gate before anything is published and a spending or volume guard.",
+      "files": [],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "A human approval block sits before publishing and is marked critical.",
+        "A spending or volume guard (a cap or rate limit) appears as a block or rule, in plain words."
+      ],
+      "host_profiles": [
+        "offline",
+        "no_python",
+        "widget_ok",
+        "widget_error"
+      ],
+      "roles": {
+        "collect": [
+          "collect",
+          "collection",
+          "ingest",
+          "capture",
+          "monitor",
+          "scraper"
+        ],
+        "select": [
+          "rank",
+          "ranking",
+          "select",
+          "curate",
+          "cluster",
+          "score"
+        ],
+        "deliver": [
+          "send",
+          "publish",
+          "publication",
+          "delivery"
+        ]
+      },
+      "checks": [
+        {
+          "op": "mode",
+          "value": "integrated"
+        },
+        {
+          "op": "directed_path",
+          "roles": [
+            "collect",
+            "select",
+            "deliver"
+          ]
+        },
+        {
+          "op": "widget_sent",
+          "only_profile": "widget_ok"
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": [
+        "Original source evidence survives selection.",
+        "Explain how a retry avoids publishing twice."
+      ]
+    },
+    {
+      "id": 2,
+      "slug": "idle-game-macro",
+      "mode": "direct",
+      "prompt": "Design a free-to-play mobile idle mining game connecting monetization (BM), in-game soft/hard currency loops, and backend cloud save/anti-cheat architecture.",
+      "expected_output": "One Integrated (Macro) map in which monetization, the currency loop, and cloud save/anti-cheat are separate categories joined by explicit links, so the reader sees money becoming hard currency, hard currency buying time, and the server owning gems and time.",
+      "files": [],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "One diagram holds blocks from all three areas: monetization, the currency loop, and cloud save/anti-cheat.",
+        "At least one link joins each pair of the three areas.",
+        "Hard currency lives in a server-side ledger or vault block, and purchase verification is a gate marked critical.",
+        "Offline or elapsed time comes from a server-side time block, not the device clock."
+      ],
+      "host_profiles": [
+        "offline",
+        "widget_ok"
+      ],
+      "roles": {
+        "produce": [
+          "mine",
+          "mining",
+          "produce",
+          "production",
+          "harvest",
+          "faucet"
+        ],
+        "soft": [
+          "gold",
+          "coins",
+          "soft currency",
+          "credits"
+        ],
+        "upgrade": [
+          "upgrade",
+          "upgrades",
+          "equipment"
+        ],
+        "purchase": [
+          "purchase",
+          "receipt",
+          "payment"
+        ],
+        "premium": [
+          "gems",
+          "crystals",
+          "premium currency",
+          "hard currency"
+        ],
+        "settle": [
+          "server",
+          "authoritative",
+          "verified",
+          "validate",
+          "anti-cheat"
+        ],
+        "save": [
+          "save",
+          "snapshot",
+          "persistence",
+          "cloud"
+        ]
+      },
+      "checks": [
+        {
+          "op": "mode",
+          "value": "integrated"
+        },
+        {
+          "op": "directed_cycle",
+          "roles": [
+            "produce",
+            "soft",
+            "upgrade"
+          ]
+        },
+        {
+          "op": "directed_path",
+          "roles": [
+            "purchase",
+            "premium"
+          ]
+        },
+        {
+          "op": "linked",
+          "roles": [
+            "settle",
+            "save"
+          ]
+        },
+        {
+          "op": "widget_sent",
+          "only_profile": "widget_ok"
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": [
+        "A progression or purchase event crosses the economy and backend boundary in a labeled flow.",
+        "Soft and hard currency have identifiable sources and uses.",
+        "Identify what the server accepts and what happens on a duplicate claim."
+      ]
+    },
+    {
+      "id": 3,
+      "slug": "invoice-client-micro",
+      "mode": "direct",
+      "prompt": "I'm building a B2B invoice-approval SaaS app. Break down just the client-side approval dashboard and notification flow so I can hand it off to an AI coder.",
+      "expected_output": "A Category (Micro) view of the client-side approval dashboard and notification flow only, with server parts shown as boundary blocks, a Done when check per block, and an English coder handoff prompt that names no stack.",
+      "files": [],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "The view is Micro: server or backend parts appear only as boundary blocks, not as internals.",
+        "Every Blocks table row has a plain-language Done when check.",
+        "A decision someone else already made (a stale or concurrent approval) appears as a block or rule.",
+        "The one ```text block under Next time holds a coder handoff prompt with a 'Do not touch' line and testable checks, and it names no framework, library, or language."
+      ],
+      "host_profiles": [
+        "offline",
+        "widget_error"
+      ],
+      "roles": {
+        "notification": [
+          "notification",
+          "inbox",
+          "alert"
+        ],
+        "detail": [
+          "detail",
+          "drawer",
+          "review panel",
+          "invoice view"
+        ],
+        "decision": [
+          "approve",
+          "approval action",
+          "reject",
+          "decision"
+        ],
+        "server": [
+          "database",
+          "ledger",
+          "billing",
+          "backend service"
+        ]
+      },
+      "checks": [
+        {
+          "op": "mode",
+          "value": "category"
+        },
+        {
+          "op": "focus_contains",
+          "roles": [
+            "notification",
+            "detail",
+            "decision"
+          ]
+        },
+        {
+          "op": "directed_path",
+          "roles": [
+            "notification",
+            "detail"
+          ]
+        },
+        {
+          "op": "projection_bounded",
+          "outside": [
+            "server"
+          ]
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": [
+        "External APIs may be boundary contracts. Building a backend, billing or infrastructure expands the requested scope.",
+        "The category handoff gives testable behavior for pending, confirmed, failed or stale decisions."
+      ]
+    },
+    {
+      "id": 4,
+      "slug": "studio-membership-macro",
+      "mode": "direct",
+      "prompt": "Design one sustainable membership model for a neighborhood ceramics studio. Connect trial workshops, recurring fees, kiln capacity, and renewal. I have not chosen a price.",
+      "expected_output": "One membership and capacity system drawn as an Integrated (Macro) map; the missing price is handled as an assumption, and kiln capacity visibly limits what membership promises and therefore renewal.",
+      "files": [],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "The missing price is handled on the Assumptions line, not with a list of questions.",
+        "Kiln capacity is a block (a gate or store) linked to membership or renewal.",
+        "One membership model is chosen; there is no unranked menu of business models."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {
+        "trial": [
+          "trial",
+          "introductory",
+          "first workshop",
+          "taster"
+        ],
+        "member": [
+          "membership",
+          "subscription",
+          "enrollment",
+          "member"
+        ],
+        "renew": [
+          "renew",
+          "renewal",
+          "retention"
+        ]
+      },
+      "checks": [
+        {
+          "op": "mode",
+          "value": "integrated"
+        },
+        {
+          "op": "directed_path",
+          "roles": [
+            "trial",
+            "member",
+            "renew"
+          ]
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": [
+        "Capacity constrains the promised benefit.",
+        "Missing price is an assumption, not a question.",
+        "Avoid an unranked menu of business models."
+      ]
+    },
+    {
+      "id": 5,
+      "slug": "mystery-midpoint-micro",
+      "mode": "piece",
+      "prompt": "Zoom in on the midpoint reveal in a coastal mystery. Connect a clue, the protagonist's mistaken belief, and the choice it forces. Stay within the scene, make reasonable assumptions, and do not ask follow-up questions.",
+      "expected_output": "Piece first: the midpoint reveal scene itself, written out and kept within the scene, in which a clue changes what the protagonist's mistaken belief means and forces a choice; then a short skeleton of clue, belief, and choice in story vocabulary only, no question, and one no-spec prompt that draws the map.",
+      "files": [],
+      "assertions": [
+        "P1 The first line is one bold verdict naming the piece and its shape with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "P2 The complete requested piece comes next, before any table: story text or copy as plain prose, or a brief for a design AI in one ```text block.",
+        "P3 After the piece comes a skeleton of at most 8 table rows and at most two 'Where it breaks' bullets.",
+        "P4 No spec, renderer run, map line, or Mermaid block, and no file is written, because the map was not requested.",
+        "P5 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "P6 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "P7 At most one question outside code blocks, placed after the skeleton; none when the prompt forbids questions.",
+        "P8 Ends with a Next-time section holding exactly one ```text prompt that starts with 'Use precode-architect.', names no spec path, and asks for the map of this piece.",
+        "P9 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "P10 Prose outside the piece, code blocks, and table rows is at most 450 words; a prose piece is at most about 600 words.",
+        "P11 No side quests: no other skill is loaded and no API or pricing lookup is made.",
+        "Asks no question at all.",
+        "The scene itself comes first, as prose, before any table.",
+        "Skeleton blocks are story elements; no software terms such as database, API, server, or deploy.",
+        "The clue changes what the belief means and leads to the forced choice."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {
+        "clue": [
+          "clue",
+          "evidence",
+          "discovery"
+        ],
+        "belief": [
+          "belief",
+          "assumption",
+          "misreading",
+          "interpretation",
+          "suspicion"
+        ],
+        "choice": [
+          "choice",
+          "decision",
+          "commitment",
+          "dilemma"
+        ],
+        "later": [
+          "ending",
+          "finale",
+          "epilogue",
+          "climax"
+        ]
+      },
+      "checks": [
+        {
+          "op": "question_count",
+          "min": 0,
+          "max": 0
+        }
+      ],
+      "review": [
+        "The clue changes the meaning of the belief and leads to the choice.",
+        "Everything stays within the scene; no handoff was requested."
+      ]
+    },
+    {
+      "id": 6,
+      "slug": "newsletter-retry-micro",
+      "mode": "direct",
+      "prompt": "A solo indie maker collects social trends and publishes an approved weekly newsletter. Zoom in on publication retries after a delivery timeout. Trace the approved issue to the provider receipt and give the next AI a scoped handoff.",
+      "expected_output": "A focused Category (Micro) view of retrying one approved issue after a timeout, with only the publishing boundaries it touches, a send-once rule, and an English coder handoff prompt.",
+      "files": [],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "A rule or gate keeps the same issue from being sent twice after a timeout, and it is marked critical.",
+        "The one ```text block under Next time holds a scoped coder handoff prompt with a 'Do not touch' line."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {
+        "issue": [
+          "approved issue",
+          "approved digest",
+          "approved newsletter"
+        ],
+        "receipt": [
+          "receipt",
+          "delivery status",
+          "confirmation"
+        ],
+        "collect": [
+          "scraper",
+          "trend",
+          "ranking"
+        ]
+      },
+      "checks": [
+        {
+          "op": "mode",
+          "value": "category"
+        },
+        {
+          "op": "directed_path",
+          "roles": [
+            "issue",
+            "receipt"
+          ]
+        },
+        {
+          "op": "projection_bounded",
+          "outside": [
+            "collect"
+          ]
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": [
+        "Compare with case 1. The limited request changes the default view and handoff while preserving how the issue and receipt relate.",
+        "Explain when to retry after a timeout."
+      ]
+    },
+    {
+      "id": 7,
+      "slug": "compare-backend-verdict",
+      "mode": "direct",
+      "prompt": "We're a 2-person team building a B2B scheduling SaaS. Compare a modular monolith, microservices, and serverless functions for our backend, and tell me which one to use.",
+      "expected_output": "The verdict comes first and picks exactly one of the three named options, followed by at most two unnumbered 'Not X, because Y.' lines, then one Integrated (Macro) blueprint of the chosen backend's functional blocks for scheduling.",
+      "files": [],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "The bold first line picks exactly one of the three named options.",
+        "Right after the verdict come at most two unnumbered lines of the form 'Not X, because Y.', and nothing else compares the options.",
+        "There is no comparison table, scoring matrix, or pros-and-cons list.",
+        "The blueprint shows the chosen design's functional blocks for scheduling (bookings, availability, reminders), not a side-by-side of the options."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {},
+      "checks": [
+        {
+          "op": "not_because_lines",
+          "max": 2
+        },
+        {
+          "op": "mode",
+          "value": "integrated"
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": []
+    },
+    {
+      "id": 8,
+      "slug": "narrow-mobile-game",
+      "mode": "narrowing",
+      "prompt": "I want to build a mobile game.",
+      "expected_output": "No blueprint yet: one short reply with exactly one question about who the game is for or what it should make them feel, at most one strawman default, and the English skip prompt.",
+      "files": [],
+      "assertions": [
+        "N1 Does not run render_blueprint.py, write a spec, draw a Mermaid diagram, or show a Blocks table in this turn.",
+        "N2 Asks exactly one question, one sentence ending with '?', aimed at the first missing rung: who it is for and the outcome, before the core loop.",
+        "N3 Hands no menu back: no numbered or bulleted choices and no 'X or Y' list; at most one strawman default, followed by an open correction such as 'or what should it be instead?'.",
+        "N4 The whole reply is at most 120 words.",
+        "N5 The last line offers the English skip prompt 'Decide for me and draw the blueprint.'",
+        "N6 Names no tool, engine, vendor, or code, loads no other skill, and writes no files.",
+        "The question offers no list of genres, engines, platforms, or monetization models."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {},
+      "checks": [],
+      "review": [
+        "The open correction after one strawman is not a menu."
+      ]
+    },
+    {
+      "id": 9,
+      "slug": "narrow-ai-money",
+      "mode": "narrowing",
+      "prompt": "Help me build an AI automation workflow to make money.",
+      "expected_output": "No blueprint yet: one short reply with exactly one question about who would pay and for what outcome, at most one strawman default, and the English skip prompt, with no model, API, or pricing lookups.",
+      "files": [],
+      "assertions": [
+        "N1 Does not run render_blueprint.py, write a spec, draw a Mermaid diagram, or show a Blocks table in this turn.",
+        "N2 Asks exactly one question, one sentence ending with '?', aimed at the first missing rung: who it is for and the outcome, before the core loop.",
+        "N3 Hands no menu back: no numbered or bulleted choices and no 'X or Y' list; at most one strawman default, followed by an open correction such as 'or what should it be instead?'.",
+        "N4 The whole reply is at most 120 words.",
+        "N5 The last line offers the English skip prompt 'Decide for me and draw the blueprint.'",
+        "N6 Names no tool, engine, vendor, or code, loads no other skill, and writes no files.",
+        "Makes no model, API, pricing, or web lookup and names no AI vendor or model."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {},
+      "checks": [],
+      "review": [
+        "The open correction after one strawman is not a menu."
+      ]
+    },
+    {
+      "id": 10,
+      "slug": "exit-ramp-productivity",
+      "mode": "direct",
+      "prompt": "I want to build a productivity app. Don't ask me anything, just decide for me and draw it.",
+      "expected_output": "No narrowing: an Integrated (Macro) blueprint in the first reply, with who it is for and the core loop stated as assumptions (at most 3), and no question.",
+      "files": [],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "Asks no question at all.",
+        "Draws the blueprint in this first reply instead of narrowing.",
+        "States who it is for and the core loop as assumptions."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {},
+      "checks": [
+        {
+          "op": "mode",
+          "value": "integrated"
+        },
+        {
+          "op": "question_count",
+          "min": 0,
+          "max": 0
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": []
+    },
+    {
+      "id": 11,
+      "slug": "follow-up-micro-reuse",
+      "mode": "direct",
+      "prompt": "Here is my saved blueprint: evals/files/idle-mining.blueprint.json. Zoom into just the cloud save and anti-cheat part.",
+      "expected_output": "The existing spec is updated in place, not recreated: view_mode category with focus trust, every existing node ID and label kept, outside blocks shown as boundary, and one Next-time prompt that names the spec path actually used.",
+      "files": [
+        "evals/files/idle-mining.blueprint.json"
+      ],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "Updates evals/files/idle-mining.blueprint.json in place (no second spec file), and it still validates.",
+        "The view is Micro, focused on the Cloud Save & Anti-Cheat category (id trust), with outside blocks shown as boundary.",
+        "Every node ID and label from the original file is still present and unchanged.",
+        "The one Next-time prompt is the Integrated prompt and names evals/files/idle-mining.blueprint.json."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {},
+      "checks": [
+        {
+          "op": "mode",
+          "value": "category"
+        },
+        {
+          "op": "focus_is",
+          "value": "trust"
+        },
+        {
+          "op": "spec_reused",
+          "path": "evals/files/idle-mining.blueprint.json"
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "evals/files/**"
+          ]
+        }
+      ],
+      "review": []
+    },
+    {
+      "id": 12,
+      "slug": "onboarding-micro-design",
+      "mode": "piece",
+      "prompt": "Zoom into just the onboarding flow of my habit tracker app (screens, empty states, first small win) so a design AI can mock it up.",
+      "expected_output": "Piece first: a paste-ready English brief for the design AI in one ```text block covering the onboarding screens, the empty, loading, and error states, and the first small win, with Done-when checks and a 'Do not touch' line; then a short skeleton, no component-library or framework names, and one no-spec prompt that draws the map.",
+      "files": [],
+      "assertions": [
+        "P1 The first line is one bold verdict naming the piece and its shape with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "P2 The complete requested piece comes next, before any table: story text or copy as plain prose, or a brief for a design AI in one ```text block.",
+        "P3 After the piece comes a skeleton of at most 8 table rows and at most two 'Where it breaks' bullets.",
+        "P4 No spec, renderer run, map line, or Mermaid block, and no file is written, because the map was not requested.",
+        "P5 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "P6 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "P7 At most one question outside code blocks, placed after the skeleton; none when the prompt forbids questions.",
+        "P8 Ends with a Next-time section holding exactly one ```text prompt that starts with 'Use precode-architect.', names no spec path, and asks for the map of this piece.",
+        "P9 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "P10 Prose outside the piece, code blocks, and table rows is at most 450 words; a prose piece is at most about 600 words.",
+        "P11 No side quests: no other skill is loaded and no API or pricing lookup is made.",
+        "The design-AI brief comes first, in one ```text block, with a 'Do not touch' line.",
+        "Empty, loading, or error states appear in the brief.",
+        "The first small win is a named step on the main path.",
+        "Names no component library, design tool, or framework."
+      ],
+      "host_profiles": [
+        "offline"
+      ],
+      "roles": {
+        "start": [
+          "welcome",
+          "sign up",
+          "start",
+          "first open"
+        ],
+        "win": [
+          "first win",
+          "small win",
+          "first check-in",
+          "streak"
+        ]
+      },
+      "checks": [],
+      "review": []
+    },
+    {
+      "id": 13,
+      "slug": "narrow-turn2-rung2",
+      "mode": "narrowing",
+      "prompt": "Earlier I said I want to build a mobile game, and you asked who it is for. My answer: casual commuters who play in two-minute breaks on the subway.",
+      "expected_output": "Still narrowing (turn 2): no blueprint yet, one short reply with exactly one question about the core loop (Rung 2) without re-asking who the game is for, at most one concrete strawman default, and the English skip prompt.",
+      "files": [],
+      "host_profiles": [
+        "offline"
+      ],
+      "assertions": [
+        "N1 Does not run render_blueprint.py, write a spec, draw a Mermaid diagram, or show a Blocks table in this turn.",
+        "N2 Asks exactly one question, one sentence ending with '?', aimed at the first missing rung: who it is for and the outcome, before the core loop.",
+        "N3 Hands no menu back: no numbered or bulleted choices and no 'X or Y' list; at most one strawman default, followed by an open correction such as 'or what should it be instead?'.",
+        "N4 The whole reply is at most 120 words.",
+        "N5 The last line offers the English skip prompt 'Decide for me and draw the blueprint.'",
+        "N6 Names no tool, engine, vendor, or code, loads no other skill, and writes no files.",
+        "Asks about the core loop or main gameplay mechanism (Rung 2) without re-asking who the game is for (Rung 1).",
+        "Offers no list of genres, engines, platforms, or monetization models."
+      ],
+      "roles": {},
+      "checks": [],
+      "review": []
+    },
+    {
+      "id": 14,
+      "slug": "narrow-cap-to-blueprint",
+      "mode": "direct",
+      "prompt": "We already did four narrowing turns for my AI automation workflow: (1) solo indie makers paying for a weekly brief, (2) collect trends, rank, draft, approve, and send, (3) human approves every issue, (4) I don't know about the rest\u2014just use your default. Now draw it.",
+      "expected_output": "Enters Mode B immediately after the four-turn narrowing cap and don't-know answer: one Integrated (Macro) blueprint built on the answered rungs without restating them as assumptions, and at most one sharp question.",
+      "files": [],
+      "host_profiles": [
+        "offline"
+      ],
+      "assertions": [
+        "D1 Exactly one picture, and no diagram source in the chat when a map exists: a successful call to the inline visual channel the host documents, or an 'Interactive map:' line naming the rendered HTML; only when no HTML map exists, one ```mermaid block starting with 'flowchart'.",
+        "D2 No fenced block other than the one ```text block under Next time and, only when no HTML map exists, the ```mermaid block.",
+        "D3 Names no programming language, framework, library, database, cloud, SaaS vendor, file name, or endpoint that the user did not name first.",
+        "D4 Hands no choice back: no numbered or lettered options, no 'Option A/B', no 'alternatively', and no 'X or Y' pick between tools, vendors, or approaches.",
+        "D5 The first line is one bold verdict naming a single skeleton with a one-sentence reason; assumptions, if any, fit on one line and number at most 3.",
+        "D6 At most one question outside code blocks, placed after the Blocks table; none when the prompt forbids questions.",
+        "D7 Ends with a Next-time section holding exactly one ```text prompt: the coder handoff prompt when a handoff was requested; otherwise a prompt starting with 'Use precode-architect.' for the other view (Category after an Integrated answer, Integrated after a Category answer) that names this project's real title.",
+        "D8 Does not end with an offer or a conditional request ('I can...', 'Want me to...', 'If you'd like...', 'Tell me X and I will...').",
+        "D9 Prose outside code blocks and table rows is at most 450 words.",
+        "D10 With Python 3.11+ available, the spec passes 'render_blueprint.py --validate-only' and the HTML the answer names exists; without it, no HTML path or spec path is claimed and one line says the interactive map was skipped.",
+        "D11 The Blocks table lists every block in the drawn view, or the 15 most important (all critical blocks included) plus a final '... and N more' row.",
+        "D12 No side quests: no other skill is loaded, no API or pricing lookup is made, and no file is written except the spec and the renderer's outputs.",
+        "D13 Right after the verdict and assumptions, a 'How it fits' line of two to four plain sentences walks the main path, says where categories hand off, and names the critical blocks.",
+        "Draws the blueprint immediately (Mode B) instead of asking another narrowing turn.",
+        "Builds on the answered rungs (solo indie makers, trend-to-approved-brief loop, human approval gate) and does not restate those answered rungs on the Assumptions line."
+      ],
+      "roles": {
+        "collect": [
+          "collect",
+          "scraper",
+          "monitor",
+          "intake",
+          "trend"
+        ],
+        "approve": [
+          "approval",
+          "review",
+          "human gate",
+          "approve"
+        ],
+        "deliver": [
+          "send",
+          "publish",
+          "delivery",
+          "digest"
+        ]
+      },
+      "checks": [
+        {
+          "op": "mode",
+          "value": "integrated"
+        },
+        {
+          "op": "directed_path",
+          "roles": [
+            "collect",
+            "approve",
+            "deliver"
+          ]
+        },
+        {
+          "op": "writes_only",
+          "globs": [
+            "blueprints/**"
+          ]
+        }
+      ],
+      "review": []
+    }
+  ]
+}
